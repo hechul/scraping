@@ -19,7 +19,7 @@ npm -v
 ### 2. 프로젝트 폴더로 이동
 
 ```bash
-cd "C:\Users\희철\OneDrive\바탕 화면\scraping"
+cd "C:..."
 ```
 
 ### 3. 패키지 설치
