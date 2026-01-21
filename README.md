@@ -1,159 +1,193 @@
-# 굿포펫 상품 이미지 크롤러
+# 상품 이미지 크롤러
 
-웹 스크래핑을 통해 굿포펫 쇼핑몰의 제품 이미지를 자동으로 수집하는 도구입니다.
+굿포펫 / 네이버 스마트스토어 상품 이미지를 자동으로 수집하는 도구입니다.
 
-## 📋 필수 요구사항
+---
 
-- **Node.js** 설치 필요
-- **npm** (Node.js와 함께 설치됨)
+## 설치 방법
 
-## 🚀 설치 방법
+### 1. Node.js 설치
+
+[Node.js 공식 사이트](https://nodejs.org/)에서 LTS 버전 다운로드 후 설치
+
+설치 확인:
+```bash
+node -v
+npm -v
+```
+
+### 2. 프로젝트 폴더로 이동
 
 ```bash
-# 저장소 클론
-git clone https://github.com/hechul/scraping.git
-cd scraping
+cd "C:\Users\희철\OneDrive\바탕 화면\scraping"
+```
 
-# 패키지 설치
+### 3. 패키지 설치
+
+```bash
 npm install
 ```
 
-## 📦 포함된 파일
+### 4. Playwright 브라우저 설치
+
+```bash
+npx playwright install chromium
+```
+
+---
+
+## 파일 설명
 
 | 파일명 | 설명 |
 |--------|------|
-| `crawl.js` | 수동 선택 방식 크롤러 (이미지를 보고 저장 여부 선택) |
-| `download-all.js` | 자동 다운로드 (모든 상세 이미지를 제품별 폴더에 저장) |
-| `filter-images.js` | 이미지 필터링 (저장된 이미지를 보고 삭제 여부 선택) |
+| `download-naver.js` | 네이버 스마트스토어 크롤러 (로그인 지원) |
+| `crawl.js` | 굿포펫 수동 선택 크롤러 |
+| `download-all.js` | 굿포펫 자동 다운로드 |
+| `filter-images.js` | 다운로드된 이미지 필터링 |
 
-## 💡 사용 방법
+---
 
-### 방법 1: 수동 선택 (권장)
+## 네이버 스마트스토어 크롤러 사용법
 
-실시간으로 이미지를 확인하며 저장할 이미지를 선택합니다.
+### 실행
+
+```bash
+node download-naver.js
+```
+
+### 실행 순서
+
+1. 브라우저가 열리고 네이버 로그인 페이지로 이동
+2. **직접 로그인** (자동 로그인 아님)
+3. 로그인 완료 후 터미널에서 `Enter` 입력
+4. 스토어로 이동하여 자동 크롤링 시작
+
+### 설정 변경
+
+`download-naver.js` 파일 상단의 `CONFIG` 수정:
+
+```javascript
+const CONFIG = {
+  storeId: 'jh-bio',           // 스토어 ID (URL에서 확인)
+  baseUrl: 'https://smartstore.naver.com',
+  saveDir: 'all-images',       // 저장 폴더
+  pageDelay: 7000,             // 페이지 로딩 대기 (ms)
+  minDelay: 20000,             // 제품 간 최소 대기 (ms)
+  maxDelay: 40000,             // 제품 간 최대 대기 (ms)
+  breakAfter: 3,               // N개마다 휴식
+  breakTime: 120000            // 휴식 시간 (ms)
+};
+```
+
+**스토어 ID 확인 방법:**
+```
+https://smartstore.naver.com/jh-bio
+                             ^^^^^^ 이 부분이 storeId
+```
+
+### 저장 위치
+
+```
+all-images/
+├── 제품명A/
+│   ├── 1.jpg
+│   ├── 2.jpg
+│   └── 3.jpg
+├── 제품명B/
+│   └── 1.jpg
+└── ...
+```
+
+### 보안 인증 대응
+
+- 크롤링 중 보안 인증(숫자 맞추기 등)이 뜨면 직접 해결
+- 해결 후 터미널에서 `Enter` 입력하면 계속 진행
+- 이미 다운로드한 제품은 자동으로 건너뜀 (재실행 가능)
+
+---
+
+## 굿포펫 크롤러 사용법
+
+### 수동 선택 방식
 
 ```bash
 node crawl.js
 ```
 
-**동작 과정:**
-1. 제품 목록 페이지 접속
-2. 각 제품의 상세 페이지 순회
-3. 상세 이미지를 브라우저에 표시
-4. 사용자 입력 대기:
-   - `y` = 저장
-   - `n` = 건너뛰기
-   - `q` = 종료
+- 이미지를 보고 저장 여부 선택
+- `y` = 저장, `n` = 건너뛰기, `q` = 종료
+- 저장 위치: `ingredients/`
 
-**저장 위치:** `ingredients/` 폴더
+### 자동 다운로드
 
----
-
-### 방법 2: 자동 다운로드 + 필터링
-
-모든 이미지를 먼저 다운로드한 후, 나중에 선별합니다.
-
-#### 1단계: 모든 이미지 다운로드
 ```bash
 node download-all.js
 ```
 
-- 모든 제품의 상세 이미지를 자동으로 다운로드
-- 제품별 폴더에 저장
-- 사용자 입력 없이 자동 실행
+- 모든 상세 이미지 자동 다운로드
+- 저장 위치: `all-images/`
 
-**저장 위치:** `all-images/제품명/` 폴더
+### 이미지 필터링
 
-#### 2단계: 필요 없는 이미지 삭제
 ```bash
 node filter-images.js
 ```
 
-- 저장된 이미지를 하나씩 브라우저에 표시
-- 사용자 입력:
-   - `y` = 삭제
-   - `n` = 유지
-   - `q` = 종료
+- 다운로드된 이미지를 보고 삭제 여부 선택
+- `y` = 삭제, `n` = 유지, `q` = 종료
 
 ---
 
-## ⚙️ 설정
-
-### 크롤링 대상 변경
-
-`crawl.js`, `download-all.js` 파일에서 URL 수정:
-
-```javascript
-const categoryUrl = 'https://goodforpet.co.kr/product/list.html?cate_no=24';
-```
-
-### 딜레이 시간 조정
-
-- **페이지 로드 후**: `3000ms` (3초)
-- **이미지 표시 후**: `1000ms` (1초)
-- **스크롤 간격**: `500ms` (0.5초)
-
-```javascript
-await page.waitForTimeout(3000);  // 밀리초 단위
-```
-
----
-
-## 📂 폴더 구조
+## 폴더 구조
 
 ```
 scraping/
-├── crawl.js              # 수동 선택 크롤러
-├── download-all.js       # 자동 다운로드
+├── download-naver.js     # 네이버 스마트스토어 크롤러
+├── crawl.js              # 굿포펫 수동 크롤러
+├── download-all.js       # 굿포펫 자동 크롤러
 ├── filter-images.js      # 이미지 필터링
-├── package.json          # 프로젝트 정보
-├── package-lock.json     # 의존성 잠금
+├── package.json
+├── README.md
 ├── ingredients/          # crawl.js 저장 위치
-└── all-images/           # download-all.js 저장 위치
-    ├── 제품A/
-    │   ├── 1.jpg
-    │   └── 2.jpg
-    └── 제품B/
-        └── 1.jpg
+└── all-images/           # 자동 다운로드 저장 위치
 ```
 
 ---
 
-## 🛠️ 기술 스택
+## 문제 해결
 
-- **Playwright**: 브라우저 자동화
-- **Node.js**: JavaScript 런타임
-- **fs**: 파일 시스템
-- **readline**: 사용자 입력
+### Playwright 설치 오류
 
----
+```bash
+npx playwright install chromium --with-deps
+```
 
-## 📝 주의사항
+### "제품을 찾지 못했습니다" 오류
 
-- 브라우저가 자동으로 실행됩니다 (`headless: false`)
-- 인터넷 연결이 필요합니다
-- 대량 크롤링 시 서버 부하를 고려하세요
-- 저작권 및 이용 약관을 준수하세요
+- 스토어 ID가 올바른지 확인
+- 해당 스토어에 상품이 있는지 확인
+- 네이버 페이지 구조가 변경되었을 수 있음
 
----
+### 보안 인증이 너무 자주 뜸
 
-## 🐛 문제 해결
+`CONFIG`에서 딜레이 값 증가:
+```javascript
+minDelay: 30000,    // 30초
+maxDelay: 60000,    // 60초
+breakAfter: 2,      // 2개마다 휴식
+breakTime: 180000   // 3분 휴식
+```
 
-### playwright 설치 오류
+### 브라우저가 안 열림
+
 ```bash
 npx playwright install chromium
 ```
 
-### 이미지가 안 보여요
-- 브라우저 창이 최소화되어 있는지 확인
-- `headless: false` 설정 확인
-
-### 제품을 찾지 못해요
-- URL이 올바른지 확인
-- 페이지 구조가 변경되었을 수 있음 (CSS 선택자 수정 필요)
-
 ---
 
-## 📄 라이선스
+## 주의사항
 
-개인 학습용 프로젝트입니다.
+- 과도한 크롤링은 IP 차단될 수 있음
+- 저작권 및 이용약관 준수
+- 개인 학습/연구 목적으로만 사용
